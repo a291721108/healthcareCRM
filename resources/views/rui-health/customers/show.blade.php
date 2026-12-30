@@ -2,7 +2,7 @@
 @section('title','客户详情')
 @section('content')
 <div class="breadcrumb"><a href="{{ route('health.customers.index') }}">← 返回客户列表</a></div>
-<div class="pagehead"><div><h1>{{ $customer->name }}</h1><p>档案编号：{{ $customer->code }}　·　{{ $customer->center?->name??'未分配中心' }}</p></div><a class="btn primary" href="{{ route('health.customers.edit',$customer) }}">编辑客户档案</a></div>
+<div class="pagehead"><div><h1>{{ $customer->name }}</h1><p>档案编号：{{ $customer->code }}　·　{{ $customer->center?->name??'未分配中心' }}</p></div><div class="hstack"><a class="btn" href="{{ route('health.records.customer',$customer) }}">健康档案</a><a class="btn" href="{{ route('health.records.compare',$customer) }}">指标对比</a><a class="btn primary" href="{{ route('health.customers.edit',$customer) }}">编辑客户档案</a></div></div>
 @if($similar>0)<div class="alert orange">该电话号码还关联 {{ $similar }} 位客户，请核对是否为家庭共用号码或重复建档。</div>@endif
 <div class="servicepanel {{ $customer->isActive()?'':'stopped' }}">
     <div>
@@ -41,9 +41,11 @@
     </div>
 </section>
 <section class="panel">
-    <div class="phead"><h2>客户档案后续功能</h2></div>
+    <div class="phead"><h2>健康与服务档案</h2></div>
     <div class="body stage-list">
-        @foreach([['健康档案 / 指标对比','health','第二批：报告附件、指标录入和历次对比'],['治疗方案 / 疗程','plans','第三批：多个项目独立排期'],['回输与沟通随访','followups','第四、五批：执行记录和提醒任务']] as $item)
+        <a class="stage-item" href="{{ route('health.records.customer',$customer) }}"><h3>健康档案 / 体检报告</h3><p>管理历次报告、指标及原始附件</p></a>
+        <a class="stage-item" href="{{ route('health.records.compare',$customer) }}"><h3>自动指标对比及趋势</h3><p>选择历次报告查看客观变化</p></a>
+        @foreach([['治疗方案 / 疗程','plans','第三批：多个项目独立排期'],['回输与沟通随访','followups','第四、五批：执行记录和提醒任务']] as $item)
             <a class="stage-item" href="{{ route('health.stage',$item[1]) }}"><h3>{{ $item[0] }}</h3><p>{{ $item[2] }}</p></a>
         @endforeach
     </div>
@@ -56,14 +58,14 @@
             @forelse($logs as $log)
                 <tr>
                     <td>{{ $log->created_at?->format('Y-m-d H:i:s') }}</td>
-                    <td>{{ ['customer_created'=>'建档','customer_updated'=>'编辑档案','service_status_changed'=>'服务状态变更'][$log->action]??$log->action }}</td>
+                    <td>{{ ['customer_created'=>'建档','customer_updated'=>'编辑档案','service_status_changed'=>'服务状态变更','health_record_created'=>'新增健康报告','health_record_corrected'=>'更正健康报告','health_item_created'=>'录入报告指标','health_item_corrected'=>'更正报告指标','health_attachments_added'=>'上传报告附件'][$log->action]??$log->action }}</td>
                     <td>
                         @if($log->action==='service_status_changed')
                             {{ \App\Health\Models\Customer::SERVICES[$log->details['from']??'']??'—' }} → {{ \App\Health\Models\Customer::SERVICES[$log->details['to']??'']??'—' }}
                             <div class="muted">确认日期：{{ $log->details['status_on']??'—' }}　{{ $log->details['reason']??'' }}</div>
                         @elseif($log->action==='customer_updated')
                             保存基本资料@if(!empty($log->details['changes']['deal_status']))，成交状态：{{ \App\Health\Models\Customer::DEALS[$log->details['changes']['deal_status']['from']]??'—' }} → {{ \App\Health\Models\Customer::DEALS[$log->details['changes']['deal_status']['to']]??'—' }}@endif
-                        @else 客户档案已建立 @endif
+                        @elseif(str_starts_with($log->action,'health_')) <a class="link" href="{{ route('health.records.customer',$customer) }}">查看健康档案</a> @else 客户档案已建立 @endif
                     </td>
                 </tr>
             @empty

@@ -3,7 +3,7 @@
 @section('content')
 <div class="pagehead">
     <div><h1>工作台</h1><p>客户信息与基础资料总览</p></div>
-    <a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a>
+    <div class="hstack"><a class="btn" href="{{ route('health.records.index') }}">健康档案</a><a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a></div>
 </div>
 <div class="grid4">
     @foreach([
@@ -41,7 +41,7 @@
         </section>
         <section class="panel">
             <div class="phead"><h2>当前批次</h2></div>
-            <div class="body"><span class="badge green">第一批</span><p>客户、中心、负责人及字典管理已进入代码交付。</p><p class="muted">治疗预约和待随访统计将在后续批次接入；本批次没有短信发送任务。</p></div>
+            <div class="body"><span class="badge green">第二批</span><p>客户健康报告、指标及历次对比已开放。</p><p class="muted">治疗预约和待随访统计将在后续批次接入；本批次没有短信发送任务。</p></div>
         </section>
     </div>
 </div>

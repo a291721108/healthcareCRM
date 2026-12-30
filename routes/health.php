@@ -17,9 +17,11 @@ Route::prefix('health')->name('health.')->middleware(\App\Health\Http\Middleware
         Route::get('/{id}/edit',[DirectoryController::class,'edit'])->whereNumber('id')->name('base.edit');
         Route::put('/{id}',[DirectoryController::class,'update'])->whereNumber('id')->name('base.update');
     });
+    require __DIR__.'/health_records.php';
+
     Route::get('/stage/{module}',function(string $module){
+        if($module==='health') return redirect()->route('health.records.index');
         $modules=[
-            'health'=>['健康档案与体检指标对比','第二批','报告附件、人工录入指标、历次指标自动对比。'],
             'plans'=>['疗程管理','第三批','不同业务项目独立排期，支持改期与后续疗程顺延。'],
             'followups'=>['随访管理','第四、五批','实际回输记录、沟通任务、规则配置和自动短信提醒。'],
             'reports'=>['统计报表','第六批','月度及年度细胞出库统计、Excel导入导出。'],

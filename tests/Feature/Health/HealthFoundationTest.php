@@ -148,7 +148,8 @@ class HealthFoundationTest extends TestCase
             $this->get(route('health.base.create',$kind))->assertOk();
         }
         $this->get(route('health.base.edit',['kind'=>'centers','id'=>Center::firstOrFail()->id]))->assertOk();
-        $this->get(route('health.stage','health'))->assertOk()->assertSee('尚未开发');
+        $this->get(route('health.stage','health'))->assertRedirect(route('health.records.index'));
+        $this->get(route('health.records.index'))->assertOk();
         $this->get(route('health.stage','plans'))->assertOk();
         $this->get(route('health.stage','followups'))->assertOk();
         $this->get(route('health.stage','reports'))->assertOk();

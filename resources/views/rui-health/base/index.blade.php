@@ -2,7 +2,7 @@
 @section('title','基础设置')
 @section('content')
 @php($tabs=\App\Health\Http\Controllers\DirectoryController::TABS)
-<div class="pagehead"><div><h1>基础设置</h1><p>总部和分中心统一维护客户归属以及项目基础字典。</p></div><a class="btn primary" href="{{ route('health.base.create',$kind) }}">＋ 新增{{ $tabs[$kind] }}</a></div>
+<div class="pagehead"><div><h1>基础设置</h1><p>总部和分中心统一维护客户归属以及项目基础字典。</p></div><div class="hstack"><a class="btn" href="{{ route('health.indicators.index') }}">检测指标字典</a><a class="btn primary" href="{{ route('health.base.create',$kind) }}">＋ 新增{{ $tabs[$kind] }}</a></div></div>
 <div class="grid4" style="margin-bottom:18px">
     @foreach($tabs as $key=>$label)
         <a href="{{ route('health.base.index',$key) }}" class="metric" style="color:inherit"><div class="metric-head">{{ $label }}<span class="symbol">▤</span></div><div class="value">{{ $counts[$key] }}</div><small>{{ $kind===$key?'当前列表':'查看字典' }}</small></a>
@@ -46,6 +46,6 @@
     {{ $rows->links('rui-health.partials.pagination') }}
 </section>
 @if($kind==='tests'||$kind==='services')
-    <div class="alert">此处维护服务项目字典，不包含价格。检测项目不等于报告中的具体检测指标；指标字典及自动对比将在第二批完成。新 PDF 中未确认的服务分类可由管理员人工维护。</div>
+    <div class="alert">此处维护服务项目字典，不包含价格。检测项目不等于报告中的具体检测指标；指标字典及自动对比已在健康档案中开放。新 PDF 中未确认的服务分类可由管理员人工维护。</div>
 @endif
 @endsection
