@@ -1,0 +1,23 @@
+.upload-box{border:1px dashed #c3d8ce;border-radius:10px;padding:16px;margin-top:15px;background:#f7faf8}
+.upload-box label{display:block;margin-bottom:12px;font-size:13px;font-weight:600}
+.upload-box input[type=file]{max-width:100%;font-size:13px}
+.result-text{font-size:18px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.result-tag{display:inline-block;border-radius:5px;background:#f1f4f2;font-size:12px;font-weight:600;padding:3px 7px;margin:4px 0}
+.flag-high,.flag-low{color:#ad3e32}.result-tag.flag-high,.result-tag.flag-low{background:#fbefec}
+.flag-unknown{color:#69766e}.flag-within{color:#1e7454}.result-tag.flag-within{background:#e9f6ef}
+.comparison-select{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;max-height:350px;overflow:auto}
+.comparison-option{display:flex;gap:9px;align-items:flex-start;border:1px solid #dfe9e3;border-radius:8px;padding:10px}
+.comparison-option input{width:auto;margin-top:3px}
+.comparison-table th:not(:first-child){min-width:185px}.comparison-table td{vertical-align:top}
+.compare-sticky{position:sticky;left:0;background:#fff;min-width:150px;z-index:1;box-shadow:2px 0 3px #243c3210}
+.comparison-table th.compare-sticky{background:#f4f8f5}
+.compare-diff{font-size:12px;color:#436858;border-top:1px dashed #e2ebe5;margin-top:8px;padding-top:5px}
+.trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,435px),1fr));gap:14px}
+.trend-card{border:1px solid #dce7e1;border-radius:11px;padding:15px;min-width:0}
+.trend-card h3{font-size:15px;margin:0 0 5px}.trend-card p{margin:0 0 8px}
+.health-trend{width:100%;height:auto;display:block}
+.trend-values{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;color:#5e7168;border-top:1px solid #e8efeb;padding-top:8px}
+.record-history{font-size:12px;margin-top:7px;max-width:330px;white-space:normal}
+.record-history summary{cursor:pointer;color:#246d51}.record-history>div{margin-top:7px;padding:8px;background:#f5f8f6;border-radius:6px;overflow-wrap:anywhere}
+.panel .body>.record-history{max-width:none}.record-history .details-grid{margin-top:8px}
+#indicator-filter{margin-bottom:8px}.fields textarea{white-space:pre-wrap}
