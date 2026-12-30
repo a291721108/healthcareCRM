@@ -23,6 +23,17 @@
         @endforeach
     </div>
 </section>
+<section class="panel">
+    <div class="phead"><h2>沟通随访待办</h2><a class="link" href="{{ route('health.followups.index') }}">全部随访</a></div>
+    <div class="body grid4">
+        @foreach([['今日随访',$stats['today_followups'],'today'],['未来随访',$stats['future_followups'],'future'],['逾期未沟通',$stats['overdue_followups'],'overdue']] as $item)
+        <a href="{{ route('health.followups.index',['scope'=>$item[2]]) }}" class="metric plan-metric"><div class="metric-head">{{ $item[0] }}</div><div class="value">{{ $item[1] }}</div></a>
+        @endforeach
+    </div>
+</section>
+<section class="panel"><div class="phead"><h2>短信提醒</h2><a class="link" href="{{ route('health.sms.index') }}">查看提醒</a></div><div class="body grid4">
+@foreach([['今日待发送',$stats['sms_today']],['待人工核对',$stats['sms_review']],['待联麓回执',$stats['sms_submitted']]] as $item)<a class="metric plan-metric" href="{{ route('health.sms.index') }}"><div class="metric-head">{{ $item[0] }}</div><div class="value">{{ $item[1] }}</div></a>@endforeach
+</div></section>
 <div class="layout2">
     <section class="panel">
         <div class="phead"><div><h2>最近建档客户</h2><p>当前数据库实际记录</p></div><a class="link" href="{{ route('health.customers.index') }}">全部客户</a></div>
@@ -49,7 +60,7 @@
         </section>
         <section class="panel">
             <div class="phead"><h2>当前批次</h2></div>
-            <div class="body"><span class="badge green">第三批</span><p>独立项目、疗程排期与预约待办已开放。</p><p class="muted">出库、回输明细、随访及短信在后续批次接入。</p></div>
+            <div class="body"><span class="badge green">第五批</span><p>预约与随访短信、合并提醒与回执查询已接入。</p><p class="muted">默认模拟模式；正式发送前需配置已审核模板和接口参数。</p></div>
         </section>
     </div>
 </div>

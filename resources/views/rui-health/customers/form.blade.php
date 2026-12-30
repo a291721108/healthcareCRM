@@ -22,7 +22,7 @@
             <div class="field full">
                 <input type="hidden" name="sms_opt_in" value="0">
                 <label class="checkrow"><input type="checkbox" name="sms_opt_in" value="1" @checked(old('sms_opt_in',$customer->sms_opt_in)) @disabled(in_array($customer->service_status,['terminated','deceased'],true))> 已取得客户或授权联系人的短信服务提醒授权</label>
-                <p class="help">默认不勾选；第一批仅记录授权，不发送短信。客户已故或终止服务时不能重新授权。</p>
+                <p class="help">默认不勾选；仅已明确取得授权且手机号有效时，系统才可发送客户提醒；撤销勾选即关闭客户短信。客户已故或终止服务时不能重新授权。</p>
             </div>
             <div class="field full"><label for="note">备注</label><textarea id="note" name="note" maxlength="2000" rows="4" placeholder="录入必要的客户服务备注">{{ old('note',$customer->note) }}</textarea></div>
         </div>

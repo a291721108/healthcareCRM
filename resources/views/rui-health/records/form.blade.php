@@ -16,6 +16,7 @@
             <div class="field"><label>报告来源 *</label><select name="source">@foreach(\App\Health\Models\HealthRecord::SOURCES as $key=>$label)<option value="{{ $key }}" @selected(old('source',$record->source)===$key)>{{ $label }}</option>@endforeach</select></div>
             <div class="field"><label>检测项目（选填）</label><select name="catalog_id"><option value="">不关联 / 综合体检</option>@foreach($catalogs as $catalog)<option value="{{ $catalog->id }}" @selected((string)old('catalog_id',$record->catalog_id)===(string)$catalog->id)>{{ $catalog->name }}{{ $catalog->enabled?'':'（已停用）' }}</option>@endforeach</select></div>
             <div class="field full"><label>报告结果分类（人工确认）</label><select name="result_label">@foreach(\App\Health\Models\HealthRecord::LABELS as $key=>$label)<option value="{{ $key }}" @selected(old('result_label',$record->result_label)===$key)>{{ $label }}</option>@endforeach</select><p class="help">不根据分值或单项指标自动判定报告结论。</p></div>
+            <div class="field full"><label>随访规则人工标签（可选）</label><input name="result_tag" maxlength="100" value="{{ old('result_tag',$record->result_tag) }}" placeholder="与随访规则的人工标签完全一致"><p class="help">由工作人员核实后录入，系统不计算诊断类别。</p></div>
             @foreach(['history'=>'病史','physical_condition'=>'身体情况 / 体检情况','abnormal_summary'=>'异常指标及报告原文','note'=>'备注'] as $key=>$label)
               <div class="field full"><label>{{ $label }}</label><textarea name="{{ $key }}" rows="3" maxlength="10000" placeholder="可直接录入原报告相关文字">{{ old($key,$record->$key) }}</textarea></div>
             @endforeach

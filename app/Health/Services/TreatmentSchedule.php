@@ -32,7 +32,9 @@ final class TreatmentSchedule
             $p=CustomerProject::where('customer_id',$c->id)->lockForUpdate()->findOrFail($project->id);
             $p->setRelation('customer',$c);
             $plans=$p->plans()->orderBy('sequence')->lockForUpdate()->get();
-            return $action($c,$p,$plans);
+            $result=$action($c,$p,$plans);
+            app(\App\Health\Services\Sms\SmsPlanner::class)->syncCustomerLocked($c);
+            return $result;
         });
     }
     private function assertActive(Customer $c,CustomerProject $p): void
@@ -132,6 +134,7 @@ final class TreatmentSchedule
             $p=CustomerProject::create($meta+['customer_id'=>$c->id,'project_name'=>$catalog->name,'business_category'=>$catalog->category,'planned_count'=>$count,'status'=>'pending','status_changed_at'=>now()]);
             $p->plans()->saveMany($slots);
             $this->event($p,'created',null,['mode'=>$meta['schedule_mode'],'count'=>$count,'dates'=>array_map(fn($s)=>$this->planDates($s),$slots)]);
+            app(FollowupEngine::class)->syncCustomerLocked($c);
             return $p;
         });
     }
@@ -143,6 +146,7 @@ final class TreatmentSchedule
             $before=$p->only(array_keys($meta));
             $p->fill($meta)->save();
             $this->event($p,'updated',$reason,['before'=>$before,'after'=>$p->only(array_keys($meta))]);
+            app(FollowupEngine::class)->syncCustomerLocked($c);
         });
     }
     public function reschedule(Customer $customer,CustomerProject $project,ServicePlan $target,array $data): void
@@ -188,6 +192,8 @@ final class TreatmentSchedule
             if($data['shift_following'])$this->adjustAfterActual($p,$plans,$plan,$data['actual_on'],$base,$changes);
             $this->ensureOrder($plans);$this->saveChanges($plans);$this->synchronize($p,$plans);
             $this->event($p,'completed_session',null,['actual'=>$this->actualDates($plan),'changes'=>$changes,'shift_following'=>$data['shift_following']],$plan);
+            app(ServiceExecution::class)->completion($c,$p,$plan,$data,false);
+            app(FollowupEngine::class)->syncCustomerLocked($c);
         });
     }
     public function correct(Customer $customer,CustomerProject $project,ServicePlan $target,array $data): void
@@ -195,6 +201,7 @@ final class TreatmentSchedule
         $this->locked($customer,$project,function($c,$p,$plans)use($target,$data){
             $plan=$this->plan($plans,$target);
             if($plan->status!=='completed')self::fail('status','仅可更正已完成疗程的实际记录。');
+            if(isset($data['revision'])&&(int)$data['revision']!==$plan->revision_count)self::fail('revision','预约已被修改，请刷新后确认。');
             $before=$this->actualDates($plan);
             $plan->fill(['actual_on'=>$data['actual_on'],'actual_time'=>$data['actual_time']??null,'completion_note'=>$data['completion_note']??null]);
             $changes=[];
@@ -206,6 +213,8 @@ final class TreatmentSchedule
             }
             $this->ensureOrder($c->isActive()&&$p->isOpen()?$plans:$plans->where('status','completed'));$this->saveChanges($plans);
             $this->event($p,'corrected_session',$data['reason'],['before'=>$before,'after'=>$this->actualDates($plan),'changes'=>$changes],$plan);
+            app(ServiceExecution::class)->completion($c,$p,$plan,$data,true);
+            app(FollowupEngine::class)->syncCustomerLocked($c);
         });
     }
     public function append(Customer $customer,CustomerProject $project,array $data): void
@@ -232,6 +241,8 @@ final class TreatmentSchedule
             $this->assertActive($c,$p);$row=$this->plan($plans,$target);$this->assertOpen($row);
             $change=$this->cancelPlan($row,$reason);$this->synchronize($p,$plans);
             $this->event($p,'canceled_session',$reason,['changes'=>[$change]],$row);
+            if($p->status==='canceled')app(FollowupEngine::class)->stopProject($p,'项目已取消');
+            app(FollowupEngine::class)->syncCustomerLocked($c);
         });
     }
     public function changeStatus(Customer $customer,CustomerProject $project,array $data): void
@@ -262,6 +273,8 @@ final class TreatmentSchedule
             }else self::fail('action','无效状态操作。');
             $p->status_reason=$reason;$p->status_changed_at=now();$p->save();
             $this->event($p,$type,$reason,['from'=>$from,'to'=>$p->status,'changes'=>$changes]);
+            if(in_array($action,['pause','cancel'],true))app(FollowupEngine::class)->stopProject($p,'项目暂停或取消：'.$reason);
+            app(FollowupEngine::class)->syncCustomerLocked($c);
         });
     }
     /** Called only while CustomerService holds the customer row lock. Never auto-reopen. */

@@ -1,0 +1,13 @@
+@extends('rui-health.layouts.app')
+@section('title','出库与回输记录')
+@section('content')
+<div class="pagehead"><div><h1>出库与回输记录</h1><p>分阶段登记出库安排、实际出库与回输确认。历史记录保留，不扣减库存。</p></div><a class="btn primary" href="{{ route('health.appointments.index') }}">选择预约录入</a></div>
+<section class="panel">
+<form class="filters" method="get" action="{{ route('health.executions.index') }}"><input name="q" class="grow" placeholder="客户 / 细胞类型 / 项目" value="{{ $filter['q']??'' }}"><select name="scope">@foreach(['all'=>'全部记录','scheduled'=>'待出库（正常项目）','issued'=>'已出库','completed'=>'实际已完成'] as $key=>$label)<option value="{{ $key }}" @selected($scope===$key)>{{ $label }}</option>@endforeach</select><select name="center_id"><option value="">全部中心</option>@foreach($centers as $center)<option value="{{ $center->id }}" @selected((string)($filter['center_id']??'')===(string)$center->id)>{{ $center->name }}</option>@endforeach</select><button class="btn primary">查询</button><a class="btn" href="{{ route('health.executions.index') }}">重置</a></form>
+<div class="tablewrap"><table class="table"><thead><tr><th>客户 / 中心</th><th>项目 / 次数</th><th>出库日期 / 取细胞时间</th><th>细胞类型 / 出库量</th><th>出库状态</th><th>实际回输日期</th><th>实际数量</th><th>操作</th></tr></thead><tbody>
+@forelse($records as $r)
+<tr><td><a class="name" href="{{ route('health.customers.show',$r->customer) }}">{{ $r->customer->name }}</a><div class="muted">{{ $r->center?->name??'未记录' }}</div></td><td>{{ $r->project->project_name }}<div class="muted">第{{ $r->plan->sequence }}次</div></td><td>{{ $r->outbound_on?->toDateString()??'—' }}<div class="muted">{{ $r->pickup_time?substr($r->pickup_time,0,5):'待定' }}</div></td><td>{{ $r->cell_type??'—' }}<div class="muted">{{ \App\Health\Services\HealthDecimal::clean($r->outbound_quantity)??'—' }} {{ $r->outbound_unit }}</div></td><td><span class="badge {{ $r->outbound_status==='issued'?'green':'orange' }}">{{ \App\Health\Models\ServiceRecord::OUTBOUND[$r->outbound_status] }}</span>@if($r->outbound_status==='scheduled')@if(!$r->customer->isActive()||!$r->project->isOpen()||!$r->plan->isOpen())<div class="muted">已停止 / 冻结</div>@elseif($r->outbound_on?->toDateString()!==$r->plan->planned_on?->toDateString())<div class="muted">核对出库日期</div>@endif @endif</td><td>{{ $r->plan->actual_on?->toDateString()??'—' }} @if($r->plan->status==='completed')<div class="muted">已完成</div>@endif</td><td>{{ \App\Health\Services\HealthDecimal::clean($r->actual_quantity)??'—' }} {{ $r->actual_unit }}</td><td><a class="link" href="{{ route('health.executions.show',[$r->customer,$r->project,$r->plan]) }}">详情 / 录入</a></td></tr>
+@empty<tr><td colspan="8" class="empty">暂无记录，请从预约疗程进入出库 / 回输录入。</td></tr>@endforelse
+</tbody></table></div>{{ $records->links('rui-health.partials.pagination') }}
+</section>
+@endsection

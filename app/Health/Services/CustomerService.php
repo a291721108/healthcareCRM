@@ -23,6 +23,7 @@ class CustomerService
                 'source'=>$customer->source,
                 'deal_status'=>$customer->deal_status,
             ]);
+            app(FollowupEngine::class)->syncCustomerLocked($customer);
             return $customer;
         });
     }
@@ -50,6 +51,7 @@ class CustomerService
             }
             if ($old['phone']!==$new['phone']) $changes['phone_changed']=true;
             Audit::add($c->id,'customer_updated',['changes'=>$changes]);
+            app(FollowupEngine::class)->syncCustomerLocked($c);
             return $c;
         });
     }
@@ -72,10 +74,13 @@ class CustomerService
                 $c->sms_opt_in=false;
                 $c->sms_consent_at=null;
             }
+            if($to!=='active')$c->followup_hold=true;
             $c->save();
             // 客户状态与项目暂停/停止同事务。恢复客户状态绝不自动恢复项目。
             app(TreatmentSchedule::class)->freezeForCustomer($c,$to,$input['reason']);
-            // 第五批须在同一客户行锁下撤销尚未发送通知、拦截重试及发送。
+            if($to!=='active')app(FollowupEngine::class)->stopCustomer($c,'客户服务暂停或停止：'.$input['reason']);
+            if($to!=='active')app(\App\Health\Services\Sms\SmsPlanner::class)->stopCustomer($c,'客户服务停止：'.$input['reason']);
+            // 恢复客户状态不自动重启项目、随访或过期通知。
             Audit::add($c->id,'service_status_changed',[
                 'from'=>$from,'to'=>$to,'status_on'=>$input['status_on'],
                 'reason'=>$input['reason'],

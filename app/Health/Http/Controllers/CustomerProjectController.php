@@ -215,6 +215,8 @@ class CustomerProjectController
             'schedule_mode'=>['required',Rule::in(array_keys(CustomerProject::MODES))],
             'interval_days'=>['nullable','integer','between:1,3650','required_if:schedule_mode,fixed'],
             'note'=>['nullable','string','max:5000'],
+            'appointment_target'=>['nullable',Rule::in(array_keys(\App\Health\Services\Sms\SmsPlanner::TARGETS))],
+            'appointment_send_time'=>['nullable','date_format:H:i'],
         ]);
         foreach(['staff_id','health_record_id','purchased_on','start_on','confirmed_by','quantity','unit','note'] as $key)$data[$key]=$data[$key]??null;
         if($data['quantity']!==null){
@@ -222,6 +224,8 @@ class CustomerProjectController
             if($qty===null||$qty<=0)throw ValidationException::withMessages(['quantity'=>'数量须为大于零的十进制数，最多10位整数、8位小数。']);
             $data['quantity']=HealthDecimal::format($qty);
         }
+        $data['appointment_target']=$data['appointment_target']??$project?->appointment_target??'staff';
+        if(!array_key_exists('appointment_send_time',$data))$data['appointment_send_time']=$project?->appointment_send_time;
         $data['interval_days']=$data['schedule_mode']==='fixed'?(int)$data['interval_days']:null;
         return $data;
     }

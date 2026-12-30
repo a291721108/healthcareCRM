@@ -8,7 +8,7 @@ class CustomerProject extends Model
     public const STATUSES=['pending'=>'待开始','in_progress'=>'进行中','paused'=>'已暂停','stopped'=>'客户级停止 / 待核实','completed'=>'已完成','closed'=>'已结束（含取消）','canceled'=>'已取消'];
     public const OPEN=['pending','in_progress'];
     public const MODES=['fixed'=>'固定间隔','custom'=>'逐次指定'];
-    protected $fillable=['customer_id','catalog_id','health_record_id','staff_id','project_name','business_category','confirmed_on','purchased_on','start_on','confirmed_by','scheme','quantity','unit','planned_count','schedule_mode','interval_days','status','status_reason','status_changed_at','note'];
+    protected $fillable=['customer_id','catalog_id','health_record_id','staff_id','project_name','business_category','confirmed_on','purchased_on','start_on','confirmed_by','scheme','quantity','unit','planned_count','schedule_mode','interval_days','status','status_reason','status_changed_at','note','appointment_target','appointment_send_time'];
     protected function casts(): array
     {
         return ['confirmed_on'=>'date','purchased_on'=>'date','start_on'=>'date','quantity'=>'decimal:8',

@@ -2,7 +2,7 @@
 @section('title','项目疗程详情')
 @section('content')
 <div class="breadcrumb"><a href="{{ route('health.projects.customer',$customer) }}">← {{ $customer->name }} · 全部项目</a></div>
-<div class="pagehead"><div><h1>{{ $project->project_name }}</h1><p>{{ $customer->name }} · {{ $project->business_category }} · {{ $project->confirmed_on->toDateString() }}</p></div><div class="hstack"><a class="btn" href="{{ route('health.projects.edit',[$customer,$project]) }}">修改方案</a>@if(in_array($project->status,['pending','in_progress','paused','stopped']))<a class="btn" href="{{ route('health.projects.status',[$customer,$project]) }}">变更项目状态</a>@endif @if($project->maySchedule())<a class="btn primary" href="{{ route('health.projects.append',[$customer,$project]) }}">＋ 追加疗程</a>@endif</div></div>
+<div class="pagehead"><div><h1>{{ $project->project_name }}</h1><p>{{ $customer->name }} · {{ $project->business_category }} · {{ $project->confirmed_on->toDateString() }}</p></div><div class="hstack"><a class="btn" href="{{ route('health.projects.edit',[$customer,$project]) }}">修改方案</a><a class="btn" href="{{ route('health.sms.index',['customer_id'=>$customer->id]) }}">短信提醒</a>@if(in_array($project->status,['pending','in_progress','paused','stopped']))<a class="btn" href="{{ route('health.projects.status',[$customer,$project]) }}">变更项目状态</a>@endif @if($project->maySchedule())<a class="btn primary" href="{{ route('health.projects.append',[$customer,$project]) }}">＋ 追加疗程</a>@endif</div></div>
 @if(!$project->maySchedule() && in_array($project->status,['paused','stopped']))
 <div class="stopalert">当前项目已暂停或停止：{{ $project->status_reason??'待核实' }}。历史预约保留，不进入正常待办及通知；恢复客户后仍需人工核对排期并恢复项目。</div>
 @endif
@@ -15,14 +15,14 @@
 <section class="panel">
     <div class="phead"><h2>人工确认方案</h2></div>
     <div class="body details-grid">
-        @foreach(['方案确认日期'=>$project->confirmed_on->toDateString(),'确认来源'=>$project->confirmed_by,'项目负责人'=>$project->staff?->name,'购买日期'=>$project->purchased_on?->toDateString(),'项目开始日期'=>$project->start_on?->toDateString(),'方案数量'=>($project->quantity===null?'—':\App\Health\Services\HealthDecimal::clean($project->quantity).' '.$project->unit),'排期规则'=>\App\Health\Models\CustomerProject::MODES[$project->schedule_mode].($project->interval_days?' · '.$project->interval_days.' 天':''),'方案内容'=>$project->scheme,'备注'=>$project->note] as $label=>$value)
+        @foreach(['方案确认日期'=>$project->confirmed_on->toDateString(),'确认来源'=>$project->confirmed_by,'项目负责人'=>$project->staff?->name,'购买日期'=>$project->purchased_on?->toDateString(),'项目开始日期'=>$project->start_on?->toDateString(),'方案数量'=>($project->quantity===null?'—':\App\Health\Services\HealthDecimal::clean($project->quantity).' '.$project->unit),'排期规则'=>\App\Health\Models\CustomerProject::MODES[$project->schedule_mode].($project->interval_days?' · '.$project->interval_days.' 天':''),'预约提醒对象'=>\App\Health\Services\Sms\SmsPlanner::TARGETS[$project->appointment_target??'staff'],'预约提醒时刻'=>$project->appointment_send_time?substr($project->appointment_send_time,0,5):'使用默认时间','方案内容'=>$project->scheme,'备注'=>$project->note] as $label=>$value)
         <div class="kv {{ in_array($label,['方案内容','备注'])?'full':'' }}"><span class="muted">{{ $label }}</span><div class="v">{{ $value?:'—' }}</div></div>
         @endforeach
         @if($project->healthRecord)<div class="kv full"><span class="muted">关联体检报告</span><div><a class="link" href="{{ route('health.records.show',[$customer,$project->healthRecord]) }}">{{ $project->healthRecord->title }}</a></div></div>@endif
     </div>
 </section>
 <section class="panel">
-    <div class="phead"><div><h2>疗程排期与执行</h2><p>完成只由工作人员确认；提醒日期仅为提前一天的预览，不发送短信。</p></div></div>
+    <div class="phead"><div><h2>疗程排期与执行</h2><p>完成只由工作人员确认；预约提醒提前一天生成；实际发送、合并及回执见短信提醒。</p></div></div>
     <div class="tablewrap"><table class="table plan-table"><thead><tr><th>次数</th><th>初始计划</th><th>当前预约</th><th>提醒日期预览</th><th>实际完成</th><th>状态</th><th>操作</th></tr></thead><tbody>
     @foreach($project->plans as $plan)
     <tr>
@@ -33,12 +33,13 @@
         <td>{{ $plan->actual_on?->toDateString()??'—' }}<div class="muted">{{ $plan->actual_time?substr($plan->actual_time,0,5):'' }}</div>@if($plan->completion_note)<div class="muted">{{ $plan->completion_note }}</div>@endif</td>
         <td><span class="badge {{ $plan->status==='completed'?'green':($project->maySchedule()&&$plan->isOpen()?'':'orange') }}">{{ $plan->effectiveLabel() }}</span>@if($plan->cancel_reason)<div class="muted">{{ $plan->cancel_reason }}</div>@endif</td>
         <td><div class="hstack">
+        <a class="link" href="{{ route('health.executions.show',[$customer,$project,$plan]) }}">出库 / 回输</a>
         @if($plan->isOpen() && $project->maySchedule())
             <a class="link" href="{{ route('health.projects.plans.action',[$customer,$project,$plan,'reschedule']) }}">改期</a>
-            @if($project->plans->first(fn($row)=>$row->isOpen())?->id===$plan->id)<a class="link" href="{{ route('health.projects.plans.action',[$customer,$project,$plan,'complete']) }}">确认完成</a>@endif
+            @if($project->plans->first(fn($row)=>$row->isOpen())?->id===$plan->id)<a class="link" href="{{ route('health.executions.show',[$customer,$project,$plan]) }}">确认完成</a>@endif
             <a class="link" href="{{ route('health.projects.plans.action',[$customer,$project,$plan,'cancel']) }}">取消</a>
         @elseif($plan->status==='completed')
-            <a class="link" href="{{ route('health.projects.plans.action',[$customer,$project,$plan,'correct']) }}">更正实际记录</a>
+            <a class="link" href="{{ route('health.executions.show',[$customer,$project,$plan]) }}">更正实际记录</a>
         @else <span class="muted">—</span> @endif
         </div></td>
     </tr>

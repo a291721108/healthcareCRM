@@ -6,7 +6,7 @@
 <section class="panel">
     <div class="phead"><h2>报告资料</h2><span class="badge">{{ \App\Health\Models\HealthRecord::LABELS[$record->result_label] }}</span></div>
     <div class="body details-grid">
-        @foreach(['报告日期'=>$record->report_date->toDateString(),'检测日期'=>$record->test_date?->toDateString()??'未填写','检测机构'=>$record->institution??'未填写','来源'=>\App\Health\Models\HealthRecord::SOURCES[$record->source],'检测项目'=>$record->catalog?->name??'无','病史'=>$record->history,'身体情况'=>$record->physical_condition,'异常指标及原文'=>$record->abnormal_summary,'备注'=>$record->note] as $label=>$value)
+        @foreach(['报告日期'=>$record->report_date->toDateString(),'检测日期'=>$record->test_date?->toDateString()??'未填写','检测机构'=>$record->institution??'未填写','来源'=>\App\Health\Models\HealthRecord::SOURCES[$record->source],'检测项目'=>$record->catalog?->name??'无','随访规则标签'=>$record->result_tag,'病史'=>$record->history,'身体情况'=>$record->physical_condition,'异常指标及原文'=>$record->abnormal_summary,'备注'=>$record->note] as $label=>$value)
         <div class="kv {{ in_array($label,['病史','身体情况','异常指标及原文','备注'])?'full':'' }}"><span class="muted">{{ $label }}</span><div class="v">{{ $value?:'—' }}</div></div>
         @endforeach
     </div>
@@ -60,7 +60,7 @@
     @foreach($revisions as $revision)
       <details class="record-history"><summary>{{ $revision->created_at->format('Y-m-d H:i') }} · {{ $revision->reason }}</summary>
       <div class="details-grid">
-      @foreach(['title'=>'报告名称','report_date'=>'报告日期','test_date'=>'检测日期','source'=>'来源','institution'=>'机构','catalog_id'=>'检测项目ID','result_label'=>'结果分类键','history'=>'病史','physical_condition'=>'身体情况','abnormal_summary'=>'异常指标','note'=>'备注'] as $key=>$label)
+      @foreach(['title'=>'报告名称','report_date'=>'报告日期','test_date'=>'检测日期','source'=>'来源','institution'=>'机构','catalog_id'=>'检测项目ID','result_label'=>'结果分类键','result_tag'=>'随访规则标签','history'=>'病史','physical_condition'=>'身体情况','abnormal_summary'=>'异常指标','note'=>'备注'] as $key=>$label)
       <div class="kv"><span class="muted">{{ $label }}</span><div class="v">{{ $revision->previous_data[$key]??'—' }}</div></div>
       @endforeach
       </div></details>

@@ -15,7 +15,7 @@ class Customer extends Model
 
     protected function casts(): array
     {
-        return ['age'=>'integer','sms_opt_in'=>'boolean','birthday'=>'date','status_on'=>'date','deceased_on'=>'date','sms_consent_at'=>'datetime'];
+        return ['age'=>'integer','sms_opt_in'=>'boolean','followup_hold'=>'boolean','birthday'=>'date','status_on'=>'date','deceased_on'=>'date','sms_consent_at'=>'datetime'];
     }
 
     public function center() { return $this->belongsTo(Center::class); }

@@ -2,7 +2,7 @@
 namespace App\Health\Http\Controllers;
 
 use App\Health\Models\{Customer,Catalog,HealthRecord,HealthIndicator,HealthReportItem,HealthAttachment};
-use App\Health\Services\{Audit,HealthDecimal,HealthComparison};
+use App\Health\Services\{Audit,HealthDecimal,HealthComparison,FollowupEngine};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB,Storage};
 use Illuminate\Support\Str;
@@ -39,8 +39,10 @@ class HealthRecordController
     {
         $data=$this->validateRecord($request);
         $record=DB::transaction(function()use($data,$customer){
+            $lockedCustomer=Customer::lockForUpdate()->findOrFail($customer->id);
             $record=HealthRecord::create($data+['customer_id'=>$customer->id]);
             Audit::add($customer->id,'health_record_created',['record_id'=>$record->id]);
+            app(FollowupEngine::class)->syncCustomerLocked($lockedCustomer);
             return $record;
         });
         return redirect()->route('health.records.show',[$customer,$record])->with('success','报告档案已建立，可继续上传附件、录入指标。');
@@ -63,11 +65,13 @@ class HealthRecordController
         $data=$this->validateRecord($request,$record);
         $reason=$request->validate(['reason'=>['required','string','max:500']])['reason'];
         DB::transaction(function()use($customer,$record,$data,$reason){
+            $lockedCustomer=Customer::lockForUpdate()->findOrFail($customer->id);
             $locked=HealthRecord::lockForUpdate()->findOrFail($record->id);
             $this->owned($customer,$locked);
             $locked->revisions()->create(['previous_data'=>$locked->only($locked->getFillable()),'reason'=>$reason]);
             $locked->update($data);
             Audit::add($customer->id,'health_record_corrected',['record_id'=>$record->id]);
+            app(FollowupEngine::class)->syncCustomerLocked($lockedCustomer);
         });
         return redirect()->route('health.records.show',[$customer,$record])->with('success','报告信息已更正，旧版本保留。');
     }
@@ -192,6 +196,7 @@ class HealthRecordController
             'source'=>['required',Rule::in(array_keys(HealthRecord::SOURCES))],
             'institution'=>['nullable','string','max:180'],'catalog_id'=>['nullable','integer',Rule::exists('catalogs','id')->where('kind','test')],
             'result_label'=>['required',Rule::in(array_keys(HealthRecord::LABELS))],
+            'result_tag'=>['nullable','string','max:100'],
             'history'=>['nullable','string','max:10000'],'physical_condition'=>['nullable','string','max:10000'],
             'abnormal_summary'=>['nullable','string','max:10000'],'note'=>['nullable','string','max:10000'],
         ]);

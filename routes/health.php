@@ -19,12 +19,14 @@ Route::prefix('health')->name('health.')->middleware(\App\Health\Http\Middleware
     });
     require __DIR__.'/health_records.php';
     require __DIR__.'/health_projects.php';
+    require __DIR__.'/health_followups.php';
+    require __DIR__.'/health_sms.php';
 
     Route::get('/stage/{module}',function(string $module){
         if($module==='health') return redirect()->route('health.records.index');
         if($module==='plans') return redirect()->route('health.projects.index');
+        if($module==='followups') return redirect()->route('health.followups.index');
         $modules=[
-            'followups'=>['随访管理','第四、五批','实际回输记录、沟通任务、规则配置和自动短信提醒。'],
             'reports'=>['统计报表','第六批','月度及年度细胞出库统计、Excel导入导出。'],
         ];
         abort_unless(isset($modules[$module]),404);

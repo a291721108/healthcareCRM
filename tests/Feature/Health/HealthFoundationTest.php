@@ -152,7 +152,8 @@ class HealthFoundationTest extends TestCase
         $this->get(route('health.records.index'))->assertOk();
         $this->get(route('health.stage','plans'))->assertRedirect(route('health.projects.index'));
         $this->get(route('health.projects.index'))->assertOk();
-        $this->get(route('health.stage','followups'))->assertOk();
+        $this->get(route('health.stage','followups'))->assertRedirect(route('health.followups.index'));
+        $this->get(route('health.followups.index'))->assertOk();
         $this->get(route('health.stage','reports'))->assertOk();
     }
 }

@@ -8,7 +8,7 @@
     <form method="POST" action="{{ route('health.customers.status.update',$customer) }}">
         @csrf @method('PUT')
         <div class="body">
-            <div class="stopalert">暂停、终止服务或标记已故后，该客户的全部后续服务通知应停发。第一批仅记录状态与操作历史，自动通知和队列将在第五批接入。历史客户档案继续保留。</div>
+            <div class="stopalert">暂停、终止服务或标记已故后，该客户的全部后续服务通知应停发。未提交的短信和重试将在同事务中取消；已提交平台的短信无法保证撤回。恢复须人工核对日期。历史客户档案继续保留。</div>
             @php($preselected=old('service_status',request('next','')))
             <div class="formgrid">
                 <div class="field"><label for="service_status">新服务状态 *</label><select id="service_status" name="service_status" required><option value="">请选择新状态</option>@foreach(\App\Health\Models\Customer::SERVICES as $key=>$label)@if($key!==$customer->service_status)<option value="{{ $key }}" @selected($preselected===$key)>{{ $label }}</option>@endif @endforeach</select></div>
