@@ -2,7 +2,7 @@
 @section('title','基础设置')
 @section('content')
 @php($tabs=\App\Health\Http\Controllers\DirectoryController::TABS)
-<div class="pagehead"><div><h1>基础设置</h1><p>总部和分中心统一维护客户归属以及项目基础字典。</p></div><div class="hstack"><a class="btn" href="{{ route('health.indicators.index') }}">检测指标字典</a><a class="btn" href="{{ route('health.rules.index') }}">随访规则</a><a class="btn" href="{{ route('health.sms.settings') }}">短信配置</a><a class="btn primary" href="{{ route('health.base.create',$kind) }}">＋ 新增{{ $tabs[$kind] }}</a></div></div>
+<div class="pagehead"><div><h1>基础设置</h1><p>总部和分中心统一维护客户归属以及项目基础字典。</p></div><div class="hstack"><a class="btn" href="{{ route('health.logs.index') }}">操作记录</a><a class="btn" href="{{ route('health.imports.index') }}">客户导入</a><a class="btn" href="{{ route('health.indicators.index') }}">检测指标字典</a><a class="btn" href="{{ route('health.rules.index') }}">随访规则</a><a class="btn" href="{{ route('health.sms.settings') }}">短信配置</a><a class="btn primary" href="{{ route('health.base.create',$kind) }}">＋ 新增{{ $tabs[$kind] }}</a></div></div>
 <div class="grid4" style="margin-bottom:18px">
     @foreach($tabs as $key=>$label)
         <a href="{{ route('health.base.index',$key) }}" class="metric" style="color:inherit"><div class="metric-head">{{ $label }}<span class="symbol">▤</span></div><div class="value">{{ $counts[$key] }}</div><small>{{ $kind===$key?'当前列表':'查看字典' }}</small></a>

@@ -18,7 +18,7 @@
         @endif
     </div>
 </div>
-@if($customer->isActive()&&$customer->followup_hold)<div class="alert orange">客户服务已恢复，随访仍处于停止状态。<a class="link" href="{{ route('health.followups.customer',$customer) }}">核对后恢复随访</a></div>@endif
+@if($customer->isActive()&&$customer->followup_hold)<div class="alert orange">该客户随访处于冻结状态（批量导入或服务恢复后）。<a class="link" href="{{ route('health.followups.customer',$customer) }}">核对后恢复随访</a></div>@endif
 <section class="panel">
     <div class="phead"><h2>基本资料</h2><div class="hstack">@include('rui-health.partials.deal-badge',['status'=>$customer->deal_status])</div></div>
     <div class="body details-grid">
@@ -58,7 +58,7 @@
             @forelse($logs as $log)
                 <tr>
                     <td>{{ $log->created_at?->format('Y-m-d H:i:s') }}</td>
-                    <td>{{ ['customer_created'=>'建档','customer_updated'=>'编辑档案','service_status_changed'=>'服务状态变更','health_record_created'=>'新增健康报告','health_record_corrected'=>'更正健康报告','health_item_created'=>'录入报告指标','health_item_corrected'=>'更正报告指标','health_attachments_added'=>'上传报告附件','project_created'=>'建立项目','project_updated'=>'修改方案','project_rescheduled'=>'调整预约','project_completed_session'=>'确认实际完成','project_corrected_session'=>'更正实际记录','project_appended'=>'追加疗程','project_canceled_session'=>'取消单次疗程','project_paused'=>'暂停项目','project_resumed'=>'恢复项目','project_canceled'=>'取消项目','project_customer_paused'=>'客户暂停项目','project_customer_stopped'=>'客户停止项目','project_attachments_added'=>'上传方案附件','execution_outbound'=>'出库登记','execution_completed'=>'实际服务确认','execution_corrected'=>'实际服务更正','followup_generated'=>'生成随访','followup_recalculated'=>'随访重算','followup_canceled'=>'取消随访','followup_manual_created'=>'人工追加随访','followup_edited'=>'修改随访','followup_completed'=>'沟通完成','followup_logged'=>'沟通记录','followup_resumed'=>'恢复随访'][$log->action]??$log->action }}</td>
+                    <td>{{ ['customer_created'=>'建档','customer_imported'=>'批量导入','customer_updated'=>'编辑档案','service_status_changed'=>'服务状态变更','health_record_created'=>'新增健康报告','health_record_corrected'=>'更正健康报告','health_item_created'=>'录入报告指标','health_item_corrected'=>'更正报告指标','health_attachments_added'=>'上传报告附件','project_created'=>'建立项目','project_updated'=>'修改方案','project_rescheduled'=>'调整预约','project_completed_session'=>'确认实际完成','project_corrected_session'=>'更正实际记录','project_appended'=>'追加疗程','project_canceled_session'=>'取消单次疗程','project_paused'=>'暂停项目','project_resumed'=>'恢复项目','project_canceled'=>'取消项目','project_customer_paused'=>'客户暂停项目','project_customer_stopped'=>'客户停止项目','project_attachments_added'=>'上传方案附件','execution_outbound'=>'出库登记','execution_completed'=>'实际服务确认','execution_corrected'=>'实际服务更正','followup_generated'=>'生成随访','followup_recalculated'=>'随访重算','followup_canceled'=>'取消随访','followup_manual_created'=>'人工追加随访','followup_edited'=>'修改随访','followup_completed'=>'沟通完成','followup_logged'=>'沟通记录','followup_resumed'=>'恢复随访'][$log->action]??$log->action }}</td>
                     <td>
                         @if($log->action==='service_status_changed')
                             {{ \App\Health\Models\Customer::SERVICES[$log->details['from']??'']??'—' }} → {{ \App\Health\Models\Customer::SERVICES[$log->details['to']??'']??'—' }}

@@ -9,21 +9,24 @@ use Illuminate\Validation\ValidationException;
 
 class CustomerService
 {
-    public function create(array $input): Customer
+    public function create(array $input,bool $holdFollowups=false): Customer
     {
-        return DB::transaction(function() use ($input) {
+        return DB::transaction(function() use ($input,$holdFollowups) {
+            DB::table('health_import_guard')->where('id',1)->lockForUpdate()->first();
             $input['code']='RZ'.strtoupper((string)Str::ulid());
             $input['service_status']='active';
             $input['sms_opt_in']=(bool)($input['sms_opt_in']??false);
             $input['sms_consent_at']=$input['sms_opt_in']?now():null;
-            $customer=Customer::create($input);
+            $customer=new Customer($input);
+            if($holdFollowups){$customer->followup_hold=true;$customer->sms_opt_in=false;$customer->sms_consent_at=null;}
+            $customer->save();
             Audit::add($customer->id,'customer_created',[
                 'center_id'=>$customer->center_id,
                 'staff_id'=>$customer->staff_id,
                 'source'=>$customer->source,
                 'deal_status'=>$customer->deal_status,
             ]);
-            app(FollowupEngine::class)->syncCustomerLocked($customer);
+            if(!$holdFollowups)app(FollowupEngine::class)->syncCustomerLocked($customer);
             return $customer;
         });
     }
@@ -31,6 +34,7 @@ class CustomerService
     public function update(Customer $customer,array $input): Customer
     {
         return DB::transaction(function() use ($customer,$input) {
+            DB::table('health_import_guard')->where('id',1)->lockForUpdate()->first();
             $c=Customer::lockForUpdate()->findOrFail($customer->id);
             $old=$c->only(['center_id','staff_id','source','deal_status','sms_opt_in','phone']);
             $input['sms_opt_in']=(bool)($input['sms_opt_in']??false);

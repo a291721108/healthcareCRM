@@ -21,15 +21,13 @@ Route::prefix('health')->name('health.')->middleware(\App\Health\Http\Middleware
     require __DIR__.'/health_projects.php';
     require __DIR__.'/health_followups.php';
     require __DIR__.'/health_sms.php';
+    require __DIR__.'/health_statistics.php';
 
     Route::get('/stage/{module}',function(string $module){
         if($module==='health') return redirect()->route('health.records.index');
         if($module==='plans') return redirect()->route('health.projects.index');
         if($module==='followups') return redirect()->route('health.followups.index');
-        $modules=[
-            'reports'=>['统计报表','第六批','月度及年度细胞出库统计、Excel导入导出。'],
-        ];
-        abort_unless(isset($modules[$module]),404);
-        return view('rui-health.stage',['module'=>$module,'content'=>$modules[$module]]);
+        if($module==='reports') return redirect()->route('health.reports.index');
+        abort(404);
     })->where('module','health|plans|followups|reports')->name('stage');
 });

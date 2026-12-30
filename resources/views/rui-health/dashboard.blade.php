@@ -3,7 +3,7 @@
 @section('content')
 <div class="pagehead">
     <div><h1>工作台</h1><p>客户信息与基础资料总览</p></div>
-    <div class="hstack"><a class="btn" href="{{ route('health.records.index') }}">健康档案</a><a class="btn" href="{{ route('health.appointments.index') }}">预约待办</a><a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a></div>
+    <div class="hstack"><a class="btn" href="{{ route('health.reports.index') }}">统计报表</a><a class="btn" href="{{ route('health.records.index') }}">健康档案</a><a class="btn" href="{{ route('health.appointments.index') }}">预约待办</a><a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a></div>
 </div>
 <div class="grid4">
     @foreach([
@@ -60,7 +60,7 @@
         </section>
         <section class="panel">
             <div class="phead"><h2>当前批次</h2></div>
-            <div class="body"><span class="badge green">第五批</span><p>预约与随访短信、合并提醒与回执查询已接入。</p><p class="muted">默认模拟模式；正式发送前需配置已审核模板和接口参数。</p></div>
+            <div class="body"><span class="badge green">第六批</span><p>客户年度出库统计及 Excel 导入导出已接入。</p><p class="muted">短信正式启用前仍需完成第五批联调。</p></div>
         </section>
     </div>
 </div>

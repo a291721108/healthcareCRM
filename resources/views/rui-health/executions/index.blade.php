@@ -1,7 +1,7 @@
 @extends('rui-health.layouts.app')
 @section('title','出库与回输记录')
 @section('content')
-<div class="pagehead"><div><h1>出库与回输记录</h1><p>分阶段登记出库安排、实际出库与回输确认。历史记录保留，不扣减库存。</p></div><a class="btn primary" href="{{ route('health.appointments.index') }}">选择预约录入</a></div>
+<div class="pagehead"><div><h1>出库与回输记录</h1><p>分阶段登记出库安排、实际出库与回输确认。历史记录保留，不扣减库存。</p></div><div class="hstack"><a class="btn" href="{{ route('health.reports.index',['view'=>'detail']) }}">实际出库报表</a><a class="btn primary" href="{{ route('health.appointments.index') }}">选择预约录入</a></div></div>
 <section class="panel">
 <form class="filters" method="get" action="{{ route('health.executions.index') }}"><input name="q" class="grow" placeholder="客户 / 细胞类型 / 项目" value="{{ $filter['q']??'' }}"><select name="scope">@foreach(['all'=>'全部记录','scheduled'=>'待出库（正常项目）','issued'=>'已出库','completed'=>'实际已完成'] as $key=>$label)<option value="{{ $key }}" @selected($scope===$key)>{{ $label }}</option>@endforeach</select><select name="center_id"><option value="">全部中心</option>@foreach($centers as $center)<option value="{{ $center->id }}" @selected((string)($filter['center_id']??'')===(string)$center->id)>{{ $center->name }}</option>@endforeach</select><button class="btn primary">查询</button><a class="btn" href="{{ route('health.executions.index') }}">重置</a></form>
 <div class="tablewrap"><table class="table"><thead><tr><th>客户 / 中心</th><th>项目 / 次数</th><th>出库日期 / 取细胞时间</th><th>细胞类型 / 出库量</th><th>出库状态</th><th>实际回输日期</th><th>实际数量</th><th>操作</th></tr></thead><tbody>

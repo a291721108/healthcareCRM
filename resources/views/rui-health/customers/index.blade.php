@@ -1,11 +1,11 @@
 @extends('rui-health.layouts.app')
 @section('title','客户管理')
 @section('content')
-<div class="pagehead"><div><h1>客户管理</h1><p>一人一档，先建档后分配中心和负责人。</p></div><a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a></div>
+<div class="pagehead"><div><h1>客户管理</h1><p>一人一档，先建档后分配中心和负责人。</p></div><div class="hstack"><a class="btn" href="{{ route('health.imports.index') }}">批量导入</a><a class="btn" href="{{ route('health.customers.export',array_merge($filter,['format'=>'csv'])) }}">导出 CSV</a><a class="btn" href="{{ route('health.customers.export',array_merge($filter,['format'=>'xlsx'])) }}">导出 Excel</a><a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a></div></div>
 <div class="grid4" style="margin-bottom:18px">
     @foreach(\App\Health\Models\Customer::SERVICES as $key=>$label)
         <a class="metric {{ $key==='paused'?'warn':($key==='deceased'?'red':'') }}" href="{{ route('health.customers.index',array_merge(request()->except('page'),['service_status'=>$key])) }}" style="color:inherit">
-            <div class="metric-head">{{ $label }}<span class="symbol">{{ $key==='active'?'✓':'Ⅱ' }}</span></div><div class="value">{{ $counts[$key]??0 }}</div><small>{{ $key==='active'?'正常排期（后续批次）':'停止后续提醒' }}</small>
+            <div class="metric-head">{{ $label }}<span class="symbol">{{ $key==='active'?'✓':'Ⅱ' }}</span></div><div class="value">{{ $counts[$key]??0 }}</div><small>{{ $key==='active'?'可安排服务（随访冻结需核对后恢复）':'停止后续提醒' }}</small>
         </a>
     @endforeach
 </div>
