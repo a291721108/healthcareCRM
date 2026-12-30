@@ -73,8 +73,9 @@ class CustomerService
                 $c->sms_consent_at=null;
             }
             $c->save();
-            // 第一批没有疗程或短信队列。后续停发与发送任务必须复用这里的客户行锁，
-            // 并以 service_status=active 作为生成、排队、重试及重发的前置校验。
+            // 客户状态与项目暂停/停止同事务。恢复客户状态绝不自动恢复项目。
+            app(TreatmentSchedule::class)->freezeForCustomer($c,$to,$input['reason']);
+            // 第五批须在同一客户行锁下撤销尚未发送通知、拦截重试及发送。
             Audit::add($c->id,'service_status_changed',[
                 'from'=>$from,'to'=>$to,'status_on'=>$input['status_on'],
                 'reason'=>$input['reason'],

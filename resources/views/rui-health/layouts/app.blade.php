@@ -7,6 +7,7 @@
     <title>@yield('title','工作台') - 睿尊健康</title>
     <link rel="stylesheet" href="{{ asset('rui-health/css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('rui-health/css/reports.css') }}">
+    <link rel="stylesheet" href="{{ asset('rui-health/css/projects.css') }}">
 </head>
 <body>
 <aside class="side">
@@ -19,17 +20,18 @@
         <a class="{{ request()->routeIs('health.dashboard')?'active':'' }}" href="{{ route('health.dashboard') }}"><span class="ico">⌂</span> 工作台</a>
         <a class="{{ request()->routeIs('health.customers.*')?'active':'' }}" href="{{ route('health.customers.index') }}"><span class="ico">人</span> 客户管理</a>
         <a class="{{ request()->routeIs('health.records.*')?'active':'' }}" href="{{ route('health.records.index') }}"><span class="ico">＋</span> 健康档案</a>
-        <a class="{{ request()->routeIs('health.stage')&&request()->route('module')==='plans'?'active':'' }}" href="{{ route('health.stage','plans') }}"><span class="ico">▤</span> 疗程管理<span class="stage-note">待开发</span></a>
+        <a class="{{ request()->routeIs('health.projects.*')?'active':'' }}" href="{{ route('health.projects.index') }}"><span class="ico">▤</span> 疗程管理</a>
+        <a class="{{ request()->routeIs('health.appointments.*')?'active':'' }}" href="{{ route('health.appointments.index') }}"><span class="ico">▦</span> 预约待办</a>
         <a class="{{ request()->routeIs('health.stage')&&request()->route('module')==='followups'?'active':'' }}" href="{{ route('health.stage','followups') }}"><span class="ico">◎</span> 随访管理<span class="stage-note">待开发</span></a>
         <a class="{{ request()->routeIs('health.stage')&&request()->route('module')==='reports'?'active':'' }}" href="{{ route('health.stage','reports') }}"><span class="ico">▥</span> 统计报表<span class="stage-note">待开发</span></a>
         <a class="{{ request()->routeIs('health.base.*','health.indicators.*')?'active':'' }}" href="{{ route('health.base.home') }}"><span class="ico">⚙</span> 基础设置</a>
     </nav>
-    <div class="sidebottom"><strong>一期 · 第二批</strong><p>客户、体检报告、指标对比。</p></div>
+    <div class="sidebottom"><strong>一期 · 第三批</strong><p>客户档案、项目方案及疗程排期。</p></div>
 </aside>
 <main class="main">
     <header class="top">
         <div class="crumb">睿尊健康　/　<span>@yield('title','工作台')</span></div>
-        <div class="topright"><span class="demo">第二批开发版</span><div class="user"><div class="avatar">管</div><span>管理员</span></div></div>
+        <div class="topright"><span class="demo">第三批开发版</span><div class="user"><div class="avatar">管</div><span>管理员</span></div></div>
     </header>
     <div class="content">
         @if(session('success'))

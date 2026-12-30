@@ -3,7 +3,7 @@
 @section('content')
 <div class="pagehead">
     <div><h1>工作台</h1><p>客户信息与基础资料总览</p></div>
-    <div class="hstack"><a class="btn" href="{{ route('health.records.index') }}">健康档案</a><a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a></div>
+    <div class="hstack"><a class="btn" href="{{ route('health.records.index') }}">健康档案</a><a class="btn" href="{{ route('health.appointments.index') }}">预约待办</a><a class="btn primary" href="{{ route('health.customers.create') }}">＋ 新增客户</a></div>
 </div>
 <div class="grid4">
     @foreach([
@@ -15,6 +15,14 @@
         <div class="metric"><div class="metric-head">{{ $item[0] }}<span class="symbol">{{ $item[2] }}</span></div><div class="value">{{ $item[1] }}</div><small>{{ $item[3] }}</small></div>
     @endforeach
 </div>
+<section class="panel" style="margin-top:18px">
+    <div class="phead"><h2>疗程预约待办</h2><a class="link" href="{{ route('health.appointments.index') }}">全部预约</a></div>
+    <div class="body grid4">
+        @foreach([['今日预约',$stats['today_appointments'],'today'],['未来预约',$stats['future_appointments'],'upcoming'],['逾期未完成',$stats['overdue_appointments'],'overdue'],['日期待确定',$stats['pending_appointments'],'pending']] as $item)
+        <a href="{{ route('health.appointments.index',['scope'=>$item[2]]) }}" class="metric plan-metric"><div class="metric-head">{{ $item[0] }}</div><div class="value">{{ $item[1] }}</div></a>
+        @endforeach
+    </div>
+</section>
 <div class="layout2">
     <section class="panel">
         <div class="phead"><div><h2>最近建档客户</h2><p>当前数据库实际记录</p></div><a class="link" href="{{ route('health.customers.index') }}">全部客户</a></div>
@@ -41,7 +49,7 @@
         </section>
         <section class="panel">
             <div class="phead"><h2>当前批次</h2></div>
-            <div class="body"><span class="badge green">第二批</span><p>客户健康报告、指标及历次对比已开放。</p><p class="muted">治疗预约和待随访统计将在后续批次接入；本批次没有短信发送任务。</p></div>
+            <div class="body"><span class="badge green">第三批</span><p>独立项目、疗程排期与预约待办已开放。</p><p class="muted">出库、回输明细、随访及短信在后续批次接入。</p></div>
         </section>
     </div>
 </div>
